@@ -150,6 +150,14 @@ npm run build:linux # 打包 Linux 安装包（AppImage + deb + rpm）
 
 `npm run dev` 不会写入 `.desktop` 启动项，Wayland 全局快捷键可能注册不上；要验证这部分请用打包后的 AppImage、deb 或 rpm。
 
+Fedora / RHEL 上打包 deb 和 rpm 还需要系统依赖（electron-builder 自带的 fpm 依赖 `libcrypt.so.1`，rpm 需要 `rpmbuild`）：
+
+```bash
+sudo dnf install -y libxcrypt-compat rpm-build
+```
+
+不安装的话 AppImage 仍会正常生成，但会在 deb / rpm 步骤报 `libcrypt.so.1` 或 `rpmbuild` 缺失。
+
 可以在项目根目录创建 `.env` 预配置 AI 平台，启动时作为默认值：
 
 ```env

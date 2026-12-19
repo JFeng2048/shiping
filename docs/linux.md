@@ -113,3 +113,9 @@ npm run build:linux # 打包 AppImage + deb + rpm
 ```
 
 注意：`npm run dev` 不会写上面说的 `.desktop` 启动项，Wayland 全局快捷键可能注册不上，要验证这部分请用打包后的 AppImage、deb 或 rpm。
+
+Fedora / RHEL 上打包 deb / rpm 需要先装系统依赖（fpm 需要 `libcrypt.so.1`，rpm 需要 `rpmbuild`），否则只生成 AppImage：
+
+```bash
+sudo dnf install -y libxcrypt-compat rpm-build
+```
