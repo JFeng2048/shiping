@@ -7,6 +7,8 @@ import {
   type NativeImage
 } from 'electron'
 import { regionToPixels, type RegionRect } from '../shared/capture-region'
+import { captureDisplaysViaPortal } from './linux-screenshot'
+import { isWaylandSession } from './wayland-shortcuts'
 import { settings } from './settings'
 
 /** A connected screen, as offered by the capture-screen picker in settings */
@@ -78,6 +80,19 @@ export async function captureScreens(
   thumbnailSize: Electron.Size,
   displays: Display[]
 ): Promise<DesktopCapturerSource[]> {
+  // On Wayland, desktopCapturer goes through PipeWire (a share-screen prompt
+  // every time) or, under XWayland, returns a black image; the Screenshot
+  // portal captures silently instead.
+  if (process.platform === 'linux' && isWaylandSession()) {
+    try {
+      const sources = await captureDisplaysViaPortal(displays, thumbnailSize)
+      if (sources.length > 0 && sources.every((source) => !source.thumbnail.isEmpty())) {
+        return sources
+      }
+    } catch (error) {
+      console.warn('Portal screenshot failed, falling back to desktop capture:', error)
+    }
+  }
   const capture = (): Promise<DesktopCapturerSource[]> =>
     desktopCapturer.getSources({ types: ['screen'], thumbnailSize })
   const sources = await capture()

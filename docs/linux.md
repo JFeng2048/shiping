@@ -1,14 +1,14 @@
 # 识屏 Linux 版使用说明
 
-这份文档讲 Linux 上怎么装、怎么开始用，以及几处和 Windows / macOS 不一样的地方。功能本身和另外两个平台一样，先看 [README](../README.md) 的「功能一览」和「常用快捷键」。
+这份文档讲 Linux 上怎么装、怎么开始用，以及几处和上游 Windows / macOS 版不一样的地方。功能本身和上游一致，先看 [README](../README.md) 的「功能一览」和「常用快捷键」；Windows / macOS 版本请看上游 [ooboqoo/shiping](https://github.com/ooboqoo/shiping)。
 
 ## 一、安装与启动
 
-| 发行版 | 下载 | 安装 / 启动 |
-| ------ | ---- | ----------- |
-| 任意发行版 | `shiping-*.AppImage` | `chmod +x shiping-*.AppImage`，然后双击或 `./shiping-*.AppImage` |
-| Debian / Ubuntu | `shiping-*.deb` | `sudo apt install ./shiping-*.deb` |
-| Fedora / RHEL / openSUSE | `shiping-*.rpm` | `sudo dnf install ./shiping-*.rpm` |
+| 发行版                   | 下载                 | 安装 / 启动                                                      |
+| ------------------------ | -------------------- | ---------------------------------------------------------------- |
+| 任意发行版               | `shiping-*.AppImage` | `chmod +x shiping-*.AppImage`，然后双击或 `./shiping-*.AppImage` |
+| Debian / Ubuntu          | `shiping-*.deb`      | `sudo apt install ./shiping-*.deb`                               |
+| Fedora / RHEL / openSUSE | `shiping-*.rpm`      | `sudo dnf install ./shiping-*.rpm`                               |
 
 **AppImage 提示 `AppImages require FUSE to run`** 表示系统里没有 FUSE 2，二选一：
 
@@ -57,51 +57,52 @@ Wayland 下不允许应用自己抢键盘，全局快捷键必须交给桌面分
 
 和 Windows 用同一套 `Ctrl` 组合键（macOS 上的 `⌥` 对应 Linux 的 `Ctrl`）：
 
-| 操作 | Linux |
-| ---- | ----- |
-| 截图解题（新开对话） | `Ctrl+Enter` |
-| 框选识别 | `Ctrl+Alt+S` |
-| 追加截图 | `Ctrl+Shift+Enter` |
-| 框选追加截图 | `Ctrl+Alt+A` |
-| 对话模式：出提示 | `Ctrl+G` |
-| 对话模式：切换自动 / 手动 | `Ctrl+Shift+G` |
-| 语音转录 / 开始停止监听 | `Ctrl+T` |
-| 停止生成 | `Ctrl+.` |
-| 切换截图 / 对话模式 | `Ctrl+Shift+M` |
-| 隐藏 / 显示窗口 | `Ctrl+H` |
-| 鼠标穿透 | `Ctrl+M` |
-| 上翻 / 下翻 | `Ctrl+J` / `Ctrl+K` |
+| 操作                      | Linux               |
+| ------------------------- | ------------------- |
+| 截图解题（新开对话）      | `Ctrl+Enter`        |
+| 框选识别                  | `Ctrl+Alt+S`        |
+| 追加截图                  | `Ctrl+Shift+Enter`  |
+| 框选追加截图              | `Ctrl+Alt+A`        |
+| 对话模式：出提示          | `Ctrl+G`            |
+| 对话模式：切换自动 / 手动 | `Ctrl+Shift+G`      |
+| 语音转录 / 开始停止监听   | `Ctrl+T`            |
+| 停止生成                  | `Ctrl+.`            |
+| 切换截图 / 对话模式       | `Ctrl+Shift+M`      |
+| 隐藏 / 显示窗口           | `Ctrl+H`            |
+| 鼠标穿透                  | `Ctrl+M`            |
+| 上翻 / 下翻               | `Ctrl+J` / `Ctrl+K` |
 
 全部快捷键都能在 `设置 → 快捷键` 里改或清空。
 
 ## 五、Linux 上各功能的实际表现
 
-| 功能 | Linux 上的情况 |
-| ---- | -------------- |
-| 截图 / 框选 | X11 会话直接截屏，和 Windows 一样。原生 Wayland 会话（启动时加了 `--ozone-platform=wayland`）走 xdg-desktop-portal，**每次截图都可能弹一次授权框**，多屏框选也受限 |
-| 窗口置顶 / 定位 | 程序通过 XWayland 运行（启动时自己重启一次换成 XWayland），所以置顶、移动窗口、半透明、窗口出现在当前显示器上都正常。原生 Wayland 下应用不能自己定位和置顶，KDE 会由 KWin 补上置顶，GNOME 下窗口可能出现在别的显示器且不会自己跳到前面 |
-| 隐身模式（防录屏） | **KDE Plasma 6.6 及以上有效**：通过 KWin 脚本把窗口从录屏和截图中排除。GNOME 等其他桌面没有给普通应用的接口，只能隐藏窗口标题和任务栏图标，**挡不住录屏和屏幕共享**——这种桌面请隐藏窗口后改用「手机同步」在手机上看 |
-| 系统音频（对话模式） | Linux 的屏幕采集不提供系统声音，程序自动选用 PulseAudio / PipeWire 输出设备的 `Monitor` 音源；识别不到声音时到 `设置 → 语音 → 对方音源` 手动选以 `Monitor of ...` 开头的设备 |
-| 手机同步 | 开了防火墙要放行 8790 端口：`sudo ufw allow 8790/tcp` 或 `sudo firewall-cmd --add-port=8790/tcp`（firewalld 加 `--permanent` 并 reload 才会持久） |
-| 应用内更新 | AppImage 支持自动更新；deb / rpm 到发布页下载新包覆盖安装 |
+| 功能                 | Linux 上的情况                                                                                                                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 截图 / 框选          | Wayland 会话（包括默认的 XWayland 和原生 Wayland）下通过 xdg-desktop-portal 的 Screenshot 接口截屏，**不会弹分享屏幕的授权框**，多块屏幕分别裁剪；X11 会话直接用 X11 截屏。只有系统没有该接口、程序回退到桌面截屏时，原生 Wayland 下才可能弹出授权框 |
+| 窗口置顶 / 定位      | 程序通过 XWayland 运行（启动时自己重启一次换成 XWayland），所以置顶、移动窗口、半透明、窗口出现在当前显示器上都正常。原生 Wayland 下应用不能自己定位和置顶，KDE 会由 KWin 补上置顶，GNOME 下窗口可能出现在别的显示器且不会自己跳到前面               |
+| 隐身模式（防录屏）   | **KDE Plasma 6.6 及以上有效**：通过 KWin 脚本把窗口从录屏和截图中排除。GNOME 等其他桌面没有给普通应用的接口，只能隐藏窗口标题和任务栏图标，**挡不住录屏和屏幕共享**——这种桌面请隐藏窗口后改用「手机同步」在手机上看                                  |
+| 系统音频（对话模式） | Linux 的屏幕采集不提供系统声音，程序自动选用 PulseAudio / PipeWire 输出设备的 `Monitor` 音源；识别不到声音时到 `设置 → 语音 → 对方音源` 手动选以 `Monitor of ...` 开头的设备                                                                         |
+| 手机同步             | 开了防火墙要放行 8790 端口：`sudo ufw allow 8790/tcp` 或 `sudo firewall-cmd --add-port=8790/tcp`（firewalld 加 `--permanent` 并 reload 才会持久）                                                                                                    |
+| 应用内更新           | AppImage 支持自动更新；deb / rpm 到发布页下载新包覆盖安装                                                                                                                                                                                            |
 
 ## 六、常见问题速查
 
-| 现象 | 原因与处理 |
-| ---- | ---------- |
-| 双击 AppImage 没反应 / 提示 FUSE | 见第一节，装 `fuse-libs` 或加 `--appimage-extract-and-run` |
-| 双击后要等一两秒窗口才出来，屏幕闪一下 | Wayland 下程序会自动以 XWayland 重启一次，正常现象 |
-| 启动后在当前屏幕找不到窗口 | 自己加了 `--ozone-platform=wayland` 的话，GNOME 会把窗口放到别的显示器且不会跳到前台；去掉这个参数（默认走 XWayland） |
-| 快捷键全部没反应 | Wayland 下多半是没在系统的「添加键盘快捷键」窗口点「添加」。重启识屏重新授权，或到 `设置 → 快捷键` 改一次键触发重绑 |
-| `设置 → 快捷键` 显示注册失败 | 该键被别的软件占用了（如 `Ctrl+Alt+A` 是 QQ 截图键），换一个键；或者上次授权被取消 |
-| 托盘里找不到识屏图标 | GNOME 需要 AppIndicator 扩展；也检查 `设置 → 界面与隐私 → 显示托盘图标` 是否被关掉 |
-| 退出软件 | 托盘图标上右键 →「退出识屏」（GNOME 装好扩展后同样在托盘菜单里） |
-| 原生 Wayland 下窗口不能置顶、截图老弹授权框 | 去掉 `--ozone-platform=wayland`，用默认的 XWayland 模式 |
-| 对话模式收不到对方声音 | 到 `设置 → 语音 → 对方音源` 选 `Monitor of ...`；PipeWire 下没有 Monitor 设备时先 `pactl list short sources` 确认 |
-| 手机打不开二维码里的地址 | 防火墙没放行 8790；手机别连访客网络、先关掉手机上的代理 / VPN |
-| 隐身没生效 | 只有 KDE Plasma 6.6+ 支持；其它桌面请用「手机同步」代替。任何时候都要自己实测，见 [README 隐身模式](../README.md#隐身模式共享屏幕时保护隐私) |
+| 现象                                          | 原因与处理                                                                                                                                                                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 双击 AppImage 没反应 / 提示 FUSE              | 见第一节，装 `fuse-libs` 或加 `--appimage-extract-and-run`                                                                                                                                                                          |
+| 双击后要等一两秒窗口才出来，屏幕闪一下        | Wayland 下程序会自动以 XWayland 重启一次，正常现象                                                                                                                                                                                  |
+| 每次截图都弹「分享屏幕」授权框                | 正常情况下不会弹；弹出说明系统的 xdg-desktop-portal 没有提供 Screenshot 接口，程序回退到了桌面截屏。确认已安装并启用 xdg-desktop-portal（GNOME / KDE 默认自带）后重启识屏，或去掉 `--ozone-platform=wayland` 用默认的 XWayland 模式 |
+| 启动后在当前屏幕找不到窗口                    | 自己加了 `--ozone-platform=wayland` 的话，GNOME 会把窗口放到别的显示器且不会跳到前台；去掉这个参数（默认走 XWayland）                                                                                                               |
+| 快捷键全部没反应                              | Wayland 下多半是没在系统的「添加键盘快捷键」窗口点「添加」。重启识屏重新授权，或到 `设置 → 快捷键` 改一次键触发重绑                                                                                                                 |
+| `设置 → 快捷键` 显示注册失败                  | 该键被别的软件占用了（如 `Ctrl+Alt+A` 是 QQ 截图键），换一个键；或者上次授权被取消                                                                                                                                                  |
+| 托盘里找不到识屏图标                          | GNOME 需要 AppIndicator 扩展；也检查 `设置 → 界面与隐私 → 显示托盘图标` 是否被关掉                                                                                                                                                  |
+| 退出软件                                      | 托盘图标上右键 →「退出识屏」（GNOME 装好扩展后同样在托盘菜单里）                                                                                                                                                                    |
+| 原生 Wayland 下窗口不能置顶、框选窗口位置不对 | 去掉 `--ozone-platform=wayland`，用默认的 XWayland 模式                                                                                                                                                                             |
+| 对话模式收不到对方声音                        | 到 `设置 → 语音 → 对方音源` 选 `Monitor of ...`；PipeWire 下没有 Monitor 设备时先 `pactl list short sources` 确认                                                                                                                   |
+| 手机打不开二维码里的地址                      | 防火墙没放行 8790；手机别连访客网络、先关掉手机上的代理 / VPN                                                                                                                                                                       |
+| 隐身没生效                                    | 只有 KDE Plasma 6.6+ 支持；其它桌面请用「手机同步」代替。任何时候都要自己实测，见 [README 隐身模式](../README.md#隐身模式共享屏幕时保护隐私)                                                                                        |
 
-还是不行的话，[提 Issue](https://github.com/ooboqoo/shiping/issues/new) 时附上：识屏版本、`echo $XDG_SESSION_TYPE` 和 `echo $XDG_CURRENT_DESKTOP` 的输出、发行版和版本号、报错原文（API Key 记得打码）。
+还是不行的话，[提 Issue](https://github.com/JFeng2048/shiping/issues/new) 时附上：识屏版本、`echo $XDG_SESSION_TYPE` 和 `echo $XDG_CURRENT_DESKTOP` 的输出、发行版和版本号、报错原文（API Key 记得打码）。
 
 ## 七、从源码运行
 
