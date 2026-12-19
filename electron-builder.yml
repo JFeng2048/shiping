@@ -14,6 +14,7 @@ files:
 asarUnpack:
   - resources/**
 afterPack: build/after-pack.mjs # macOS 由它用自签名证书签名，原因见文件开头
+beforePack: build/before-pack.mjs # 给 fpm 指定 rpm spec 修补器，见 build/fpm-editor.mjs
 win:
   executableName: Shiping # 任务管理器「详细信息」页显示的文件名；快捷方式和卸载列表仍用 productName「识屏」
 nsis:
@@ -51,6 +52,9 @@ linux:
     - rpm # Fedora / RHEL / openSUSE 安装包（不依赖 FUSE）
   synopsis: 识屏：截屏 + AI 理解
   description: 截屏或框选屏幕内容，用 AI 解答；支持对话实时提示、手机同步和屏幕共享时隐身。
+rpm:
+  fpm:
+    - --edit # 让 build/before-pack.mjs 设置的 FPM_EDITOR 修补 rpm 6 的 buildroot 差异
 npmRebuild: false
 publish:
   provider: github
