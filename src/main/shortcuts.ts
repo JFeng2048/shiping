@@ -192,10 +192,14 @@ const FRONT_REASSERT_DURATION = 8000
 const FRONT_REASSERT_INTERVAL = 100
 const FRONT_RELATIVE_LEVEL = 100
 const BACKGROUND_GUARD_INTERVAL = 2000
+/** Time for the compositor to stop showing app windows in the next portal screenshot */
+const PORTAL_SETTLE_MS = 160
 let frontReassertTimer: NodeJS.Timeout | null = null
 let backgroundGuardTimer: NodeJS.Timeout | null = null
 let isWindowSoftHidden = false
 let softHiddenPosition: [number, number] | null = null
+/** True while the app windows are hidden just for a portal screenshot */
+let hidingForCapture = false
 
 /**
  * The window is up because 框选识别 showed its answer, and still has the
@@ -653,10 +657,59 @@ async function whilePicking<T>(mainWindow: BrowserWindow, pick: () => Promise<T>
   hideMiniBar()
   syncShortcuts()
   try {
+    // On Wayland the frozen screen comes from the Screenshot portal, which
+    // reads the compositor's output: let it drop the hidden windows first
+    if (process.platform === 'linux' && isWaylandSession()) {
+      await new Promise((resolve) => setTimeout(resolve, PORTAL_SETTLE_MS))
+    }
     return await pick()
   } finally {
     if (!wasHidden) restoreSoftHiddenWindow(mainWindow)
     if (miniBarShown && isMiniBarOn) showMiniBar()
+    syncShortcuts()
+  }
+}
+
+/**
+ * A portal screenshot captures what the compositor shows, app windows included,
+ * so hide them for the shot on Linux Wayland (X11 and other platforms leave
+ * them out through content protection). Windows come back as they were: the
+ * main window keeps the keyboard if it had it, and the mini bar returns to
+ * where it was.
+ */
+async function withAppWindowsHiddenForCapture<T>(task: () => Promise<T>): Promise<T> {
+  if (process.platform !== 'linux' || !isWaylandSession()) return task()
+  const mainWindow = global.mainWindow
+  const mainVisible =
+    !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !isWindowSoftHidden
+  const miniBarShown = isMiniBarVisible()
+  if (!mainVisible && !miniBarShown) return task()
+  const hadFocus =
+    mainVisible && typeof mainWindow!.isFocused === 'function' && mainWindow!.isFocused()
+  if (mainVisible) {
+    hidingForCapture = true
+    stopFrontReassert()
+    stopBackgroundGuard()
+    mainWindow!.hide()
+  }
+  if (miniBarShown) hideMiniBar()
+  try {
+    await new Promise((resolve) => setTimeout(resolve, PORTAL_SETTLE_MS))
+    return await task()
+  } finally {
+    if (mainVisible && mainWindow && !mainWindow.isDestroyed()) {
+      if (hadFocus) {
+        showMainWindow(mainWindow)
+      } else {
+        mainWindow.showInactive()
+        applyContentProtection(mainWindow)
+        showToolbar()
+        keepWindowInFront(mainWindow)
+        syncShortcuts()
+      }
+    }
+    if (miniBarShown && isMiniBarOn) showMiniBar()
+    hidingForCapture = false
     syncShortcuts()
   }
 }
@@ -972,7 +1025,10 @@ ipcMain.handle('hideMainWindow', () => hideMainWindow())
 
 /** End the 框选识别 session once the user moves on, see `snipSession` */
 export function watchMainWindowFocus(window: BrowserWindow): void {
-  window.on('blur', () => setSnipSession(false))
+  window.on('blur', () => {
+    if (hidingForCapture) return
+    setSnipSession(false)
+  })
 }
 
 /**
@@ -1032,7 +1088,7 @@ const callbacks: Record<string, () => void> = {
     // Timing covers the whole wait the user experiences: capture + request + render
     startTiming()
     const requestId = ++screenshotRequestId
-    const screenshotData = await takeScreenshot()
+    const screenshotData = await withAppWindowsHiddenForCapture(() => takeScreenshot())
     // Overtaken by a newer screenshot, or stopped, while capturing
     if (requestId !== screenshotRequestId) return
     if (!screenshotData || mainWindow.isDestroyed()) return
@@ -1087,7 +1143,7 @@ const callbacks: Record<string, () => void> = {
     startTiming()
 
     const requestId = ++screenshotRequestId
-    const screenshotData = await takeScreenshot()
+    const screenshotData = await withAppWindowsHiddenForCapture(() => takeScreenshot())
     // Overtaken by a newer screenshot, or stopped, while capturing
     if (requestId !== screenshotRequestId) return
     if (!screenshotData || mainWindow.isDestroyed()) return
